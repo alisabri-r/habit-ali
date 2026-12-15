@@ -110,7 +110,7 @@
 <body class="pb-24 md:pb-12 selection:bg-emerald-500 selection:text-white">
 
   <!-- إشعار منبثق -->
-  <div id="toast" role="status" aria-live="polite" class="fixed bottom-20 md:bottom-5 left-4 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl font-bold text-xs sm:text-sm flex items-center gap-2 border border-emerald-500/40 max-w-sm">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-20 md:bottom-5 left-4 z-[100] hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl font-bold text-xs sm:text-sm flex items-center gap-2 border border-emerald-500/40 max-w-sm">
     <span id="toastIcon">✨</span>
     <span id="toastMsg">تم الحفظ</span>
   </div>
@@ -266,11 +266,14 @@
             <button type="button" aria-label="وردي" data-action="set-theme" data-theme="rose" class="w-5 h-5 rounded-full bg-rose-500 hover:scale-125 transition"></button>
           </div>
 
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="toggleUserEditModeBtn" data-action="toggle-user-edit-mode" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-black text-xs px-3 py-2 rounded-xl transition">
+              ⚙️ إدارة العادات
+            </button>
             <button type="button" id="goToAdminPanelBtn" data-action="enter-admin-panel" class="hidden bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3 py-2 rounded-xl transition">
               <span data-icon-key="adminBtnIcon">👑</span> لوحة التحكم
             </button>
-            <button type="button" data-action="open-habit-modal" class="inline-flex items-center gap-1 theme-btn-primary text-xs font-black px-3 py-2 rounded-xl transition">
+            <button type="button" id="headerAddHabitBtn" data-action="open-habit-modal" class="hidden inline-flex items-center gap-1 theme-btn-primary text-xs font-black px-3 py-2 rounded-xl transition">
               <span data-icon-key="addHabitBtnIcon">➕</span> عادة
             </button>
             <button type="button" data-action="logout" class="bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/50 text-xs font-bold px-3 py-2 rounded-xl transition">
@@ -279,6 +282,27 @@
           </div>
         </div>
       </header>
+
+      <!-- لوحة تحكم المستخدم الخاصة بترتيب وفرز وتعديل العادات -->
+      <div id="userEditModeBanner" class="hidden glass-card rounded-2xl p-3.5 sm:p-4 border border-sky-500/40 bg-sky-950/25 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs sm:text-sm font-black text-sky-300">⚙️ لوحة إدارة عاداتك (مفتوحة)</div>
+            <p class="text-[11px] text-slate-300">رتّب عاداتك بالسحب أو الأسهم، افرزها تلقائياً، أضف أو عدّل واحذف. عند إغلاق اللوحة يتحول التطبيق لوضع الإنجاز والملاحظات والأرقام فقط.</p>
+          </div>
+          <button type="button" data-action="toggle-user-edit-mode" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl transition whitespace-nowrap">
+            🔒 إغلاق لوحة الإدارة
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-sky-500/20">
+          <button type="button" data-action="open-habit-modal" class="theme-btn-primary text-xs font-black px-3 py-1.5 rounded-xl transition">➕ عادة جديدة</button>
+          <span class="text-[11px] text-slate-400 font-bold mx-1">فرز سريع:</span>
+          <button type="button" data-action="sort-habits" data-sort="category" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">📦 حسب الباكج</button>
+          <button type="button" data-action="sort-habits" data-sort="title" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">🔤 أبجدي</button>
+          <button type="button" data-action="sort-habits" data-sort="time" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">⏱️ حسب الوقت</button>
+          <button type="button" data-action="sort-habits" data-sort="streak" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">🔥 بالأطول سلسلة</button>
+        </div>
+      </div>
 
       <!-- شريط التقدم اليومي التحفيزي -->
       <div class="glass-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border border-emerald-500/20">
@@ -390,6 +414,10 @@
               <option value="عبادات وروحانيات">🕌 عبادات وروحانيات</option>
               <option value="صحة وعادات">🥗 صحة وعادات</option>
             </select>
+            <button type="button" id="togglePackagesBtn" data-action="toggle-packages-view" title="إظهار أو إخفاء تجميع الباكجات"
+              class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-black rounded-xl px-2.5 py-2 transition whitespace-nowrap">
+              📦 الباكجات: مفعّل
+            </button>
           </div>
         </div>
       </div>
@@ -1039,14 +1067,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <input id="newMemberName" type="text" placeholder="اسم المشترك" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none" />
           <input id="newMemberEmail" type="email" dir="ltr" placeholder="البريد الإلكتروني" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none" />
-          <input id="newMemberCode" type="text" dir="ltr" placeholder="رمز الوصول (SARA-505)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 outline-none uppercase" />
+          <input id="newMemberCode" type="text" dir="ltr" placeholder="رمز الوصول (اختياري - يُولَّد تلقائياً)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 outline-none uppercase" />
           <input id="newMemberPassword" type="password" dir="ltr" placeholder="كلمة المرور (6+ أحرف)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-amber-300 outline-none" />
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="saveMemberBtn" data-action="save-member" class="theme-btn-primary font-black text-xs rounded-xl px-4 py-2">+ إضافة مشترك</button>
           <button type="button" id="cancelEditMemberBtn" data-action="cancel-edit-member" class="hidden px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl">إلغاء التعديل</button>
           <span class="text-[11px] text-slate-400">عند التعديل: اترك كلمة المرور فارغة للإبقاء على القديمة.</span>
         </div>
+        <div id="memberFormMsg" class="hidden text-xs font-bold px-3 py-2 rounded-xl border"></div>
       </div>
       <div id="adminSecretsTable" class="space-y-2"></div>
     </div>
@@ -1558,6 +1587,7 @@
         renameMode: false,
         renameKey: null,
         iconEditMode: false,
+        userEditMode: false,
         quickHabitIcon: '🎯',
         iconPickerTarget: null,
         iconPickerCat: 'all',
@@ -1630,6 +1660,7 @@
             passwordHash: String(u.passwordHash),
             avatar: String(u.avatar || '🎯'),
             theme: THEMES[u.theme] ? u.theme : 'emerald',
+            groupByPackages: u.groupByPackages !== false,
             journals: (u.journals && typeof u.journals === 'object') ? u.journals : {},
             habits: Array.isArray(u.habits) ? u.habits.filter(h => h && h.id && h.title).map(h => ({
               id: String(h.id),
@@ -1843,6 +1874,7 @@
         state.loggedInUserId = user.id;
         state.previewUserId = null;
         state.workspaceMode = 'user';
+        state.userEditMode = false;
         state.viewMode = 'weekly';
         state.dashboardLayout = window.innerWidth < 768 ? 'focus' : 'table';
         state.categoryFilter = 'all';
@@ -1898,6 +1930,7 @@
         state.loggedInUserId = null;
         state.previewUserId = null;
         state.workspaceMode = 'user';
+        state.userEditMode = false;
         if (state.renameMode) {
           state.renameMode = false;
           document.body.classList.remove('rename-mode');
@@ -2125,7 +2158,27 @@
         });
 
         document.getElementById('dashboardLayoutSwitcher').classList.toggle('hidden', state.viewMode !== 'weekly');
-        document.getElementById('quickAddWrapper').classList.toggle('hidden', state.viewMode === 'journal');
+        const isEditOpen = Boolean(state.userEditMode);
+        document.getElementById('quickAddWrapper').classList.toggle('hidden', state.viewMode === 'journal' || !isEditOpen);
+        const hdrAddBtn = document.getElementById('headerAddHabitBtn');
+        if (hdrAddBtn) hdrAddBtn.classList.toggle('hidden', !isEditOpen);
+        const editBanner = document.getElementById('userEditModeBanner');
+        if (editBanner) editBanner.classList.toggle('hidden', !isEditOpen);
+        const toggleEditBtn = document.getElementById('toggleUserEditModeBtn');
+        if (toggleEditBtn) {
+          toggleEditBtn.textContent = isEditOpen ? '🔒 إغلاق الإدارة' : '⚙️ إدارة العادات';
+          toggleEditBtn.className = isEditOpen
+            ? 'bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs px-3 py-2 rounded-xl transition'
+            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-black text-xs px-3 py-2 rounded-xl transition';
+        }
+        const usePkg = user.groupByPackages !== false;
+        const pkgBtn = document.getElementById('togglePackagesBtn');
+        if (pkgBtn) {
+          pkgBtn.textContent = usePkg ? '📦 الباكجات: مفعّل' : '📦 الباكجات: مخفي';
+          pkgBtn.className = usePkg
+            ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-black rounded-xl px-2.5 py-2 transition whitespace-nowrap'
+            : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-700 text-xs font-bold rounded-xl px-2.5 py-2 transition whitespace-nowrap';
+        }
 
         ['table', 'cards', 'focus'].forEach(k => {
           const panel = document.getElementById(`weeklyLayout-${k}`);
@@ -2198,8 +2251,8 @@
             <p class="text-sm font-bold text-slate-300">
               ${isFiltered ? 'لا توجد عادات مطابقة للتصفية الحالية.' : 'لا توجد عادات بعد — أضف أول عادة لك!'}
             </p>
-            <button type="button" data-action="${isFiltered ? 'reset-filters' : 'open-habit-modal'}" class="theme-btn-primary text-xs font-black px-4 py-2 rounded-xl transition">
-              ${isFiltered ? 'عرض جميع العادات' : '➕ إضافة عادة جديدة'}
+            <button type="button" data-action="${isFiltered ? 'reset-filters' : (state.userEditMode ? 'open-habit-modal' : 'toggle-user-edit-mode')}" class="theme-btn-primary text-xs font-black px-4 py-2 rounded-xl transition">
+              ${isFiltered ? 'عرض جميع العادات' : (state.userEditMode ? '➕ إضافة عادة جديدة' : '⚙️ فتح إدارة العادات لإضافة أول عادة')}
             </button>
           </div>
         `;
@@ -2251,29 +2304,9 @@
         if (!habits.length) {
           document.getElementById('dailyHabitsList').innerHTML = `<div class="col-span-full">${renderEmptyHabitsBox(isFiltered)}</div>`;
         } else {
-          const dailyGroups = groupHabitsByCategory(habits);
-          document.getElementById('dailyHabitsList').innerHTML = dailyGroups.map(grp => {
-            const collapsed = Boolean(state.collapsedCategories[grp.category]);
-            const grpDone = grp.items.filter(h => isHabitDayDone(h, dt)).length;
-            const grpPct = grp.items.length ? Math.round((grp.items.reduce((a, h) => a + getHabitDayProgress(h, dt), 0) / grp.items.length) * 100) : 0;
-            const headerHtml = `
-              <button type="button" data-action="toggle-category-group" data-cat="${escapeHtml(grp.category)}"
-                class="col-span-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-900/95 hover:bg-slate-800/90 border border-slate-800 transition text-right"
-                style="border-right:4px solid ${grp.meta.color}">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="text-xs text-slate-400">${collapsed ? '◂' : '▾'}</span>
-                  <span class="text-base">${escapeHtml(grp.meta.icon)}</span>
-                  <span class="font-black text-xs sm:text-sm text-white truncate">${escapeHtml(grp.category)}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${grp.items.length} عادات</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-[11px] font-bold text-slate-400">${grpDone}/${grp.items.length}</span>
-                  <span class="text-xs font-black" style="color:${grp.meta.color}">${grpPct}%</span>
-                </div>
-              </button>
-            `;
-            if (collapsed) return headerHtml;
-            return headerHtml + grp.items.map(h => {
+          const isEdit = Boolean(state.userEditMode);
+          const usePackages = user.groupByPackages !== false;
+          const renderDailyCard = (h) => {
             const measured = isMeasuredHabit(h);
             const val = getHabitDayValue(h, dt);
             const prog = getHabitDayProgress(h, dt);
@@ -2301,8 +2334,10 @@
                   <div class="flex items-center gap-1 shrink-0">
                     <button type="button" data-action="open-habit-note" data-habit="${hId}" data-date="${escapeHtml(dt)}" title="ملاحظة اليوم"
                       class="p-2 rounded-xl ${noteTxt ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'} text-xs"><span data-icon-key="noteIcon">${escapeHtml(getIcon('noteIcon'))}</span></button>
-                    <button type="button" data-action="edit-habit" data-habit="${hId}" title="تعديل" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs"><span data-icon-key="editHabitIcon">${escapeHtml(getIcon('editHabitIcon'))}</span></button>
-                    <button type="button" data-action="delete-habit" data-habit="${hId}" title="حذف" class="p-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-xs">✕</button>
+                    ${isEdit ? `
+                      <button type="button" data-action="edit-habit" data-habit="${hId}" title="تعديل" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs"><span data-icon-key="editHabitIcon">${escapeHtml(getIcon('editHabitIcon'))}</span></button>
+                      <button type="button" data-action="delete-habit" data-habit="${hId}" title="حذف" class="p-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-xs">✕</button>
+                    ` : ''}
                   </div>
                 </div>
                 ${measured ? `
@@ -2323,8 +2358,35 @@
                 ${noteTxt ? `<p class="text-[11px] text-slate-300 bg-slate-950/70 rounded-xl px-3 py-1.5">💬 ${escapeHtml(noteTxt)}</p>` : ''}
               </div>
             `;
-          }).join('');
-          }).join('');
+          };
+          if (!usePackages) {
+            document.getElementById('dailyHabitsList').innerHTML = habits.map(renderDailyCard).join('');
+          } else {
+            const dailyGroups = groupHabitsByCategory(habits);
+            document.getElementById('dailyHabitsList').innerHTML = dailyGroups.map(grp => {
+              const collapsed = Boolean(state.collapsedCategories[grp.category]);
+              const grpDone = grp.items.filter(h => isHabitDayDone(h, dt)).length;
+              const grpPct = grp.items.length ? Math.round((grp.items.reduce((a, h) => a + getHabitDayProgress(h, dt), 0) / grp.items.length) * 100) : 0;
+              const headerHtml = `
+                <button type="button" data-action="toggle-category-group" data-cat="${escapeHtml(grp.category)}"
+                  class="col-span-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-900/95 hover:bg-slate-800/90 border border-slate-800 transition text-right"
+                  style="border-right:4px solid ${grp.meta.color}">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-xs text-slate-400">${collapsed ? '◂' : '▾'}</span>
+                    <span class="text-base">${escapeHtml(grp.meta.icon)}</span>
+                    <span class="font-black text-xs sm:text-sm text-white truncate">${escapeHtml(grp.category)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${grp.items.length} عادات</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[11px] font-bold text-slate-400">${grpDone}/${grp.items.length}</span>
+                    <span class="text-xs font-black" style="color:${grp.meta.color}">${grpPct}%</span>
+                  </div>
+                </button>
+              `;
+              if (collapsed) return headerHtml;
+              return headerHtml + grp.items.map(renderDailyCard).join('');
+            }).join('');
+          }
         }
 
         if (typeof Chart !== 'undefined') {
@@ -2377,8 +2439,12 @@
 
         document.getElementById('weekRangeLabel').textContent = `${wDays[0].dayNum} — ${wDays[6].dayNum}/${wDays[6].year}`;
 
+        const isEdit = Boolean(state.userEditMode);
+        const usePackages = user.groupByPackages !== false;
+        const totalCols = isEdit ? 12 : 11;
+
         document.getElementById('weeklyTableHeader').innerHTML = `
-          <th class="py-3 px-2 text-center w-20">ترتيب</th>
+          ${isEdit ? '<th class="py-3 px-2 text-center w-20">ترتيب</th>' : ''}
           <th class="py-3 px-3 text-right">العادة</th>
           ${wDays.map(d => {
             const dEntry = user.journals && user.journals[d.key];
@@ -2392,45 +2458,16 @@
           }).join('')}
           <th class="py-3 px-2 text-center">التقدم</th>
           <th class="py-3 px-2 text-center">السلسلة</th>
-          <th class="py-3 px-2 text-center">إجراءات</th>
+          <th class="py-3 px-2 text-center">${isEdit ? 'إجراءات' : 'ملاحظة'}</th>
         `;
 
         if (!habits.length) {
-          document.getElementById('weeklyTableBody').innerHTML = `<tr><td colspan="12">${renderEmptyHabitsBox(isFiltered)}</td></tr>`;
+          document.getElementById('weeklyTableBody').innerHTML = `<tr><td colspan="${totalCols}">${renderEmptyHabitsBox(isFiltered)}</td></tr>`;
           document.getElementById('weeklyLayout-cards').innerHTML = `<div class="col-span-full glass-card rounded-3xl">${renderEmptyHabitsBox(isFiltered)}</div>`;
           document.getElementById('weeklyLayout-focus').innerHTML = renderEmptyHabitsBox(isFiltered);
         } else {
-          const weeklyGroups = groupHabitsByCategory(habits);
-          document.getElementById('weeklyTableBody').innerHTML = weeklyGroups.map(grp => {
-            const collapsed = Boolean(state.collapsedCategories[grp.category]);
-            const grpTarget = grp.items.reduce((a, h) => a + (h.targetDays || 7), 0);
-            const grpDone = grp.items.reduce((a, h) => a + wDays.reduce((s, d) => s + (isHabitDayDone(h, d.key) ? 1 : 0), 0), 0);
-            const grpPct = grpTarget ? Math.min(100, Math.round((grpDone / grpTarget) * 100)) : 0;
-            const grpRow = `
-              <tr class="bg-slate-900/95">
-                <td colspan="12" class="p-0">
-                  <button type="button" data-action="toggle-category-group" data-cat="${escapeHtml(grp.category)}"
-                    class="w-full flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-slate-800/80 transition text-right"
-                    style="border-right:4px solid ${grp.meta.color}">
-                    <div class="flex items-center gap-2">
-                      <span class="text-xs text-slate-400">${collapsed ? '◂' : '▾'}</span>
-                      <span class="text-base">${escapeHtml(grp.meta.icon)}</span>
-                      <span class="font-black text-xs sm:text-sm text-white">${escapeHtml(grp.category)}</span>
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${grp.items.length} عادات</span>
-                    </div>
-                    <div class="flex items-center gap-2.5">
-                      <div class="hidden sm:block w-24 bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full" style="width:${grpPct}%;background:${grp.meta.color}"></div>
-                      </div>
-                      <span class="text-xs font-black" style="color:${grp.meta.color}">${grpPct}%</span>
-                    </div>
-                  </button>
-                </td>
-              </tr>
-            `;
-            if (collapsed) return grpRow;
-            return grpRow + grp.items.map((h) => {
-              const idx = habits.indexOf(h);
+          const renderWeeklyRow = (h) => {
+            const idx = habits.indexOf(h);
             const col = h.color || '#10b981';
             const target = h.targetDays || 7;
             const measured = isMeasuredHabit(h);
@@ -2438,18 +2475,23 @@
             const pct = Math.min(100, Math.round((cnt / target) * 100));
             const hId = escapeHtml(h.id);
             const hasNoteToday = Boolean(todayEntry.habitNotes && todayEntry.habitNotes[h.id]);
+            const iconMarkup = isEdit
+              ? `<button type="button" data-action="open-icon-picker" data-target="habit-direct" data-habit="${hId}" title="اضغط لتغيير أيقونة العادة" class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-lg hover:scale-110 transition cursor-pointer" style="background:${col}22;border:1px solid ${col}55">${escapeHtml(h.icon || '🎯')}</button>`
+              : `<span class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-lg" style="background:${col}22;border:1px solid ${col}55">${escapeHtml(h.icon || '🎯')}</span>`;
             return `
-              <tr draggable="true" data-habit-row="${hId}" class="hover:bg-slate-800/35 transition cursor-grab">
-                <td class="py-3 px-2 text-center">
-                  <div class="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 px-1.5 py-1 rounded-xl">
-                    <span class="text-slate-500 text-xs">⠿</span>
-                    <button type="button" data-action="move-habit-up" data-habit="${hId}" ${idx === 0 ? 'disabled' : ''} class="w-5 h-5 rounded bg-slate-800 hover:bg-emerald-600 disabled:opacity-30 text-[10px] font-black flex items-center justify-center">▲</button>
-                    <button type="button" data-action="move-habit-down" data-habit="${hId}" ${idx === habits.length - 1 ? 'disabled' : ''} class="w-5 h-5 rounded bg-slate-800 hover:bg-emerald-600 disabled:opacity-30 text-[10px] font-black flex items-center justify-center">▼</button>
-                  </div>
-                </td>
+              <tr ${isEdit ? `draggable="true" data-habit-row="${hId}" class="hover:bg-slate-800/35 transition cursor-grab"` : 'class="hover:bg-slate-800/35 transition"'}>
+                ${isEdit ? `
+                  <td class="py-3 px-2 text-center">
+                    <div class="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 px-1.5 py-1 rounded-xl">
+                      <span class="text-slate-500 text-xs">⠿</span>
+                      <button type="button" data-action="move-habit-up" data-habit="${hId}" ${idx === 0 ? 'disabled' : ''} class="w-5 h-5 rounded bg-slate-800 hover:bg-emerald-600 disabled:opacity-30 text-[10px] font-black flex items-center justify-center">▲</button>
+                      <button type="button" data-action="move-habit-down" data-habit="${hId}" ${idx === habits.length - 1 ? 'disabled' : ''} class="w-5 h-5 rounded bg-slate-800 hover:bg-emerald-600 disabled:opacity-30 text-[10px] font-black flex items-center justify-center">▼</button>
+                    </div>
+                  </td>
+                ` : ''}
                 <td class="py-3 px-3">
                   <div class="flex items-center gap-2.5">
-                    <button type="button" data-action="open-icon-picker" data-target="habit-direct" data-habit="${hId}" title="اضغط لتغيير أيقونة العادة" class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-lg hover:scale-110 transition cursor-pointer" style="background:${col}22;border:1px solid ${col}55">${escapeHtml(h.icon || '🎯')}</button>
+                    ${iconMarkup}
                     <div>
                       <div class="font-black text-white text-xs sm:text-sm">${escapeHtml(h.title)}</div>
                       <div class="flex items-center gap-1 mt-0.5">
@@ -2476,43 +2518,28 @@
                 </td>
                 <td class="py-3 px-2 text-center font-black text-amber-400 text-xs">${calcStreak(h)} <span data-icon-key="streakIcon">${escapeHtml(getIcon('streakIcon'))}</span></td>
                 <td class="py-3 px-2 text-center whitespace-nowrap">
-                  <button type="button" title="ملاحظة اليوم للعادة" data-action="open-habit-note" data-habit="${hId}" data-date="${todayKey}" class="p-1.5 rounded-lg ${hasNoteToday ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'} text-xs ml-1 transition"><span data-icon-key="noteIcon">${escapeHtml(getIcon('noteIcon'))}</span></button>
-                  <button type="button" title="تعديل" data-action="edit-habit" data-habit="${hId}" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs ml-1 transition"><span data-icon-key="editHabitIcon">${escapeHtml(getIcon('editHabitIcon'))}</span></button>
-                  <button type="button" title="حذف" data-action="delete-habit" data-habit="${hId}" class="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-xs transition">✕</button>
+                  <button type="button" title="ملاحظة اليوم للعادة" data-action="open-habit-note" data-habit="${hId}" data-date="${todayKey}" class="p-1.5 rounded-lg ${hasNoteToday ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'} text-xs ${isEdit ? 'ml-1' : ''} transition"><span data-icon-key="noteIcon">${escapeHtml(getIcon('noteIcon'))}</span></button>
+                  ${isEdit ? `
+                    <button type="button" title="تعديل" data-action="edit-habit" data-habit="${hId}" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs ml-1 transition"><span data-icon-key="editHabitIcon">${escapeHtml(getIcon('editHabitIcon'))}</span></button>
+                    <button type="button" title="حذف" data-action="delete-habit" data-habit="${hId}" class="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-xs transition">✕</button>
+                  ` : ''}
                 </td>
               </tr>
             `;
-          }).join('');
-          }).join('');
+          };
 
-          document.getElementById('weeklyLayout-cards').innerHTML = weeklyGroups.map(grp => {
-            const collapsed = Boolean(state.collapsedCategories[grp.category]);
-            const grpTarget = grp.items.reduce((a, h) => a + (h.targetDays || 7), 0);
-            const grpDone = grp.items.reduce((a, h) => a + wDays.reduce((s, d) => s + (isHabitDayDone(h, d.key) ? 1 : 0), 0), 0);
-            const grpPct = grpTarget ? Math.min(100, Math.round((grpDone / grpTarget) * 100)) : 0;
-            const grpHeader = `
-              <button type="button" data-action="toggle-category-group" data-cat="${escapeHtml(grp.category)}"
-                class="col-span-full flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/95 hover:bg-slate-800/90 border border-slate-800 transition text-right"
-                style="border-right:4px solid ${grp.meta.color}">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs text-slate-400">${collapsed ? '◂' : '▾'}</span>
-                  <span class="text-base">${escapeHtml(grp.meta.icon)}</span>
-                  <span class="font-black text-xs sm:text-sm text-white">${escapeHtml(grp.category)}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${grp.items.length} عادات</span>
-                </div>
-                <span class="text-xs font-black" style="color:${grp.meta.color}">${grpPct}%</span>
-              </button>
-            `;
-            if (collapsed) return grpHeader;
-            return grpHeader + grp.items.map((h) => {
+          const renderWeeklyCard = (h) => {
             const col = h.color || '#10b981';
             const hId = escapeHtml(h.id);
             const hasNoteToday = Boolean(todayEntry.habitNotes && todayEntry.habitNotes[h.id]);
+            const cardIconMarkup = isEdit
+              ? `<button type="button" data-action="open-icon-picker" data-target="habit-direct" data-habit="${hId}" title="اضغط لتغيير أيقونة العادة" class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-xl hover:scale-110 transition cursor-pointer" style="background:${col}22">${escapeHtml(h.icon || '🎯')}</button>`
+              : `<span class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-xl" style="background:${col}22">${escapeHtml(h.icon || '🎯')}</span>`;
             return `
-              <div draggable="true" data-habit-row="${hId}" class="glass-card rounded-3xl p-4 sm:p-5 space-y-3" style="border-top:4px solid ${col}">
+              <div ${isEdit ? `draggable="true" data-habit-row="${hId}"` : ''} class="glass-card rounded-3xl p-4 sm:p-5 space-y-3" style="border-top:4px solid ${col}">
                 <div class="flex justify-between items-center gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <button type="button" data-action="open-icon-picker" data-target="habit-direct" data-habit="${hId}" title="اضغط لتغيير أيقونة العادة" class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-xl hover:scale-110 transition cursor-pointer" style="background:${col}22">${escapeHtml(h.icon || '🎯')}</button>
+                    ${cardIconMarkup}
                     <div class="min-w-0">
                       <h4 class="font-black text-white text-sm truncate">${escapeHtml(h.title)}</h4>
                       <span class="text-[10px]" style="color:${col}">${escapeHtml(h.category || 'عام')} • ${escapeHtml(TIME_LABELS[h.timeOfDay || 'anytime'])}</span>
@@ -2520,8 +2547,10 @@
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     <button type="button" data-action="open-habit-note" data-habit="${hId}" data-date="${todayKey}" class="p-1.5 rounded-lg ${hasNoteToday ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800'} text-xs">📝</button>
-                    <button type="button" data-action="edit-habit" data-habit="${hId}" class="p-1.5 rounded-lg bg-slate-800 text-xs">🎨</button>
-                    <button type="button" data-action="delete-habit" data-habit="${hId}" class="p-1.5 rounded-lg bg-rose-950/60 text-rose-300 text-xs">✕</button>
+                    ${isEdit ? `
+                      <button type="button" data-action="edit-habit" data-habit="${hId}" class="p-1.5 rounded-lg bg-slate-800 text-xs">🎨</button>
+                      <button type="button" data-action="delete-habit" data-habit="${hId}" class="p-1.5 rounded-lg bg-rose-950/60 text-rose-300 text-xs">✕</button>
+                    ` : ''}
                   </div>
                 </div>
                 <div class="grid grid-cols-7 gap-1">
@@ -2539,8 +2568,66 @@
                 </div>
               </div>
             `;
-          }).join('');
-          }).join('');
+          };
+
+          if (!usePackages) {
+            document.getElementById('weeklyTableBody').innerHTML = habits.map(renderWeeklyRow).join('');
+            document.getElementById('weeklyLayout-cards').innerHTML = habits.map(renderWeeklyCard).join('');
+          } else {
+            const weeklyGroups = groupHabitsByCategory(habits);
+            document.getElementById('weeklyTableBody').innerHTML = weeklyGroups.map(grp => {
+              const collapsed = Boolean(state.collapsedCategories[grp.category]);
+              const grpTarget = grp.items.reduce((a, h) => a + (h.targetDays || 7), 0);
+              const grpDone = grp.items.reduce((a, h) => a + wDays.reduce((s, d) => s + (isHabitDayDone(h, d.key) ? 1 : 0), 0), 0);
+              const grpPct = grpTarget ? Math.min(100, Math.round((grpDone / grpTarget) * 100)) : 0;
+              const grpRow = `
+                <tr class="bg-slate-900/95">
+                  <td colspan="${totalCols}" class="p-0">
+                    <button type="button" data-action="toggle-category-group" data-cat="${escapeHtml(grp.category)}"
+                      class="w-full flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-slate-800/80 transition text-right"
+                      style="border-right:4px solid ${grp.meta.color}">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-400">${collapsed ? '◂' : '▾'}</span>
+                        <span class="text-base">${escapeHtml(grp.meta.icon)}</span>
+                        <span class="font-black text-xs sm:text-sm text-white">${escapeHtml(grp.category)}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${grp.items.length} عادات</span>
+                      </div>
+                      <div class="flex items-center gap-2.5">
+                        <div class="hidden sm:block w-24 bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                          <div class="h-full rounded-full" style="width:${grpPct}%;background:${grp.meta.color}"></div>
+                        </div>
+                        <span class="text-xs font-black" style="color:${grp.meta.color}">${grpPct}%</span>
+                      </div>
+                    </button>
+                  </td>
+                </tr>
+              `;
+              if (collapsed) return grpRow;
+              return grpRow + grp.items.map(renderWeeklyRow).join('');
+            }).join('');
+
+            document.getElementById('weeklyLayout-cards').innerHTML = weeklyGroups.map(grp => {
+              const collapsed = Boolean(state.collapsedCategories[grp.category]);
+              const grpTarget = grp.items.reduce((a, h) => a + (h.targetDays || 7), 0);
+              const grpDone = grp.items.reduce((a, h) => a + wDays.reduce((s, d) => s + (isHabitDayDone(h, d.key) ? 1 : 0), 0), 0);
+              const grpPct = grpTarget ? Math.min(100, Math.round((grpDone / grpTarget) * 100)) : 0;
+              const grpHeader = `
+                <button type="button" data-action="toggle-category-group" data-cat="${escapeHtml(grp.category)}"
+                  class="col-span-full flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/95 hover:bg-slate-800/90 border border-slate-800 transition text-right"
+                  style="border-right:4px solid ${grp.meta.color}">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">${collapsed ? '◂' : '▾'}</span>
+                    <span class="text-base">${escapeHtml(grp.meta.icon)}</span>
+                    <span class="font-black text-xs sm:text-sm text-white">${escapeHtml(grp.category)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${grp.items.length} عادات</span>
+                  </div>
+                  <span class="text-xs font-black" style="color:${grp.meta.color}">${grpPct}%</span>
+                </button>
+              `;
+              if (collapsed) return grpHeader;
+              return grpHeader + grp.items.map(renderWeeklyCard).join('');
+            }).join('');
+          }
 
           document.getElementById('weeklyLayout-focus').innerHTML = `
             <div class="flex items-center justify-between gap-2 mb-4">
@@ -2710,49 +2797,55 @@
           }
           html += `<th class="py-2 px-2 text-center text-emerald-300">المجموع</th></tr></thead><tbody class="divide-y divide-slate-800/50">`;
 
-          groupHabitsByCategory(habits).forEach(grp => {
-            const collapsed = Boolean(state.collapsedCategories[grp.category]);
-            let grpDone = 0;
-            grp.items.forEach(h => {
-              for (let d = 1; d <= daysCount; d++) {
-                if (isHabitDayDone(h, `${curYear}-${mStr}-${String(d).padStart(2, '0')}`)) grpDone++;
-              }
+          const renderMonthlyRow = (h) => {
+            const col = h.color || '#10b981';
+            const hId = escapeHtml(h.id);
+            let rowDone = 0, cells = '';
+            const measured = isMeasuredHabit(h);
+            let rowUnitSum = 0;
+            for (let d = 1; d <= daysCount; d++) {
+              const isToday = (mIdx === now.getMonth() && d === now.getDate());
+              const k = `${curYear}-${mStr}-${String(d).padStart(2, '0')}`;
+              const val = getHabitDayValue(h, k);
+              const ok = isHabitDayDone(h, k);
+              if (ok) rowDone++;
+              rowUnitSum += val;
+              const cellLbl = ok ? (measured ? formatShortNum(val) : '✓') : (measured && val > 0 ? formatShortNum(val) : '');
+              cells += `<td class="p-1 text-center ${isToday ? 'today-pulse-col' : ''}"><button type="button" data-action="${measured ? 'open-value-modal' : 'toggle-day'}" data-habit="${hId}" data-date="${k}" title="${measured ? `${formatShortNum(val)}/${h.dailyTarget} ${h.unit}` : ''}" style="${ok ? `background:${col};color:#070b14` : (val > 0 ? `border:1px solid ${col};color:${col}` : '')}" class="w-6 h-6 rounded text-[9px] font-black transition ${ok || val > 0 ? '' : 'bg-slate-900 hover:bg-slate-800 text-slate-600'}">${cellLbl}</button></td>`;
+            }
+            const sumLabel = measured ? `${formatShortNum(rowUnitSum)} ${escapeHtml(h.unit)}` : `${rowDone}/${daysCount}`;
+            return `<tr><td class="py-2 px-3 font-bold text-white whitespace-nowrap">${escapeHtml(h.icon || '🎯')} ${escapeHtml(h.title)}</td>${cells}<td class="py-2 px-2 text-center font-black text-emerald-400 whitespace-nowrap">${sumLabel}</td></tr>`;
+          };
+
+          if (user.groupByPackages === false) {
+            habits.forEach(h => { html += renderMonthlyRow(h); });
+          } else {
+            groupHabitsByCategory(habits).forEach(grp => {
+              const collapsed = Boolean(state.collapsedCategories[grp.category]);
+              let grpDone = 0;
+              grp.items.forEach(h => {
+                for (let d = 1; d <= daysCount; d++) {
+                  if (isHabitDayDone(h, `${curYear}-${mStr}-${String(d).padStart(2, '0')}`)) grpDone++;
+                }
+              });
+              const grpPct = (grp.items.length * daysCount) ? Math.round((grpDone / (grp.items.length * daysCount)) * 100) : 0;
+              html += `<tr class="bg-slate-900/95"><td colspan="${daysCount + 2}" class="p-0">
+                <button type="button" data-action="toggle-category-group" data-cat="${escapeHtml(grp.category)}"
+                  class="w-full flex items-center justify-between gap-2 px-3 py-2 hover:bg-slate-800/80 transition text-right"
+                  style="border-right:4px solid ${grp.meta.color}">
+                  <span class="flex items-center gap-2 font-black text-xs text-white">
+                    <span class="text-slate-400">${collapsed ? '◂' : '▾'}</span>
+                    <span>${escapeHtml(grp.meta.icon)}</span>
+                    <span>${escapeHtml(grp.category)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${grp.items.length} عادات</span>
+                  </span>
+                  <span class="text-[11px] font-black" style="color:${grp.meta.color}">${grpPct}%</span>
+                </button>
+              </td></tr>`;
+              if (collapsed) return;
+              grp.items.forEach(h => { html += renderMonthlyRow(h); });
             });
-            const grpPct = (grp.items.length * daysCount) ? Math.round((grpDone / (grp.items.length * daysCount)) * 100) : 0;
-            html += `<tr class="bg-slate-900/95"><td colspan="${daysCount + 2}" class="p-0">
-              <button type="button" data-action="toggle-category-group" data-cat="${escapeHtml(grp.category)}"
-                class="w-full flex items-center justify-between gap-2 px-3 py-2 hover:bg-slate-800/80 transition text-right"
-                style="border-right:4px solid ${grp.meta.color}">
-                <span class="flex items-center gap-2 font-black text-xs text-white">
-                  <span class="text-slate-400">${collapsed ? '◂' : '▾'}</span>
-                  <span>${escapeHtml(grp.meta.icon)}</span>
-                  <span>${escapeHtml(grp.category)}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${grp.items.length} عادات</span>
-                </span>
-                <span class="text-[11px] font-black" style="color:${grp.meta.color}">${grpPct}%</span>
-              </button>
-            </td></tr>`;
-            if (collapsed) return;
-            grp.items.forEach(h => {
-              const col = h.color || '#10b981';
-              const hId = escapeHtml(h.id);
-              let rowDone = 0, cells = '';
-              const measured = isMeasuredHabit(h);
-              let rowUnitSum = 0;
-              for (let d = 1; d <= daysCount; d++) {
-                const isToday = (mIdx === now.getMonth() && d === now.getDate());
-                const k = `${curYear}-${mStr}-${String(d).padStart(2, '0')}`;
-                const val = getHabitDayValue(h, k);
-                const ok = isHabitDayDone(h, k);
-                if (ok) rowDone++;
-                rowUnitSum += val;
-                const cellLbl = ok ? (measured ? formatShortNum(val) : '✓') : (measured && val > 0 ? formatShortNum(val) : '');
-                cells += `<td class="p-1 text-center ${isToday ? 'today-pulse-col' : ''}"><button type="button" data-action="${measured ? 'open-value-modal' : 'toggle-day'}" data-habit="${hId}" data-date="${k}" title="${measured ? `${formatShortNum(val)}/${h.dailyTarget} ${h.unit}` : ''}" style="${ok ? `background:${col};color:#070b14` : (val > 0 ? `border:1px solid ${col};color:${col}` : '')}" class="w-6 h-6 rounded text-[9px] font-black transition ${ok || val > 0 ? '' : 'bg-slate-900 hover:bg-slate-800 text-slate-600'}">${cellLbl}</button></td>`;
-              }
-              const sumLabel = measured ? `${formatShortNum(rowUnitSum)} ${escapeHtml(h.unit)}` : `${rowDone}/${daysCount}`;
-              html += `<tr><td class="py-2 px-3 font-bold text-white whitespace-nowrap">${escapeHtml(h.icon || '🎯')} ${escapeHtml(h.title)}</td>${cells}<td class="py-2 px-2 text-center font-black text-emerald-400 whitespace-nowrap">${sumLabel}</td></tr>`;
-            });
-          });
+          }
           html += `</tbody></table>`;
           document.getElementById('monthlyMatrixContainer').innerHTML = html;
         }
@@ -2875,22 +2968,8 @@
         const yearPrefix = `${curYear}-`;
         const yhContainer = document.getElementById('yearlyHabitsList');
         if (yhContainer) {
-          yhContainer.innerHTML = habits.length ? groupHabitsByCategory(habits).map(grp => {
-            const collapsed = Boolean(state.collapsedCategories[grp.category]);
-            const grpHeader = `
-              <button type="button" data-action="toggle-category-group" data-cat="${escapeHtml(grp.category)}"
-                class="col-span-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/95 hover:bg-slate-800/90 border border-slate-800 transition text-right"
-                style="border-right:4px solid ${grp.meta.color}">
-                <span class="flex items-center gap-2 font-black text-xs text-white">
-                  <span class="text-slate-400">${collapsed ? '◂' : '▾'}</span>
-                  <span>${escapeHtml(grp.meta.icon)}</span>
-                  <span>${escapeHtml(grp.category)}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${grp.items.length} عادات</span>
-                </span>
-              </button>
-            `;
-            if (collapsed) return grpHeader;
-            return grpHeader + grp.items.map(h => {
+          const isEditY = Boolean(state.userEditMode);
+          const renderYearlyCard = (h) => {
             const col = h.color || '#10b981';
             const measured = isMeasuredHabit(h);
             const hId = escapeHtml(h.id);
@@ -2904,11 +2983,14 @@
               });
             }
             const hPct = Math.min(100, Math.round((hYearCnt / dayOfYear) * 100));
+            const yIconMarkup = isEditY
+              ? `<button type="button" data-action="open-icon-picker" data-target="habit-direct" data-habit="${hId}" title="اضغط لتغيير أيقونة العادة" class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-lg hover:scale-110 transition cursor-pointer" style="background:${col}22;border:1px solid ${col}55">${escapeHtml(h.icon || '🎯')}</button>`
+              : `<span class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-lg" style="background:${col}22;border:1px solid ${col}55">${escapeHtml(h.icon || '🎯')}</span>`;
             return `
               <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <button type="button" data-action="open-icon-picker" data-target="habit-direct" data-habit="${hId}" title="اضغط لتغيير أيقونة العادة" class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-lg hover:scale-110 transition cursor-pointer" style="background:${col}22;border:1px solid ${col}55">${escapeHtml(h.icon || '🎯')}</button>
+                    ${yIconMarkup}
                     <div class="min-w-0">
                       <div class="font-black text-white text-xs sm:text-sm truncate">${escapeHtml(h.title)}</div>
                       <span class="text-[10px]" style="color:${col}">${escapeHtml(h.category || 'عام')} • 🔥 ${calcStreak(h)} يوم</span>
@@ -2928,8 +3010,30 @@
                 </div>
               </div>
             `;
-          }).join('');
-          }).join('') : `<div class="col-span-full">${renderEmptyHabitsBox(state.categoryFilter !== 'all' || state.timeOfDayFilter !== 'all' || Boolean((state.habitSearchQuery || '').trim()))}</div>`;
+          };
+          if (!habits.length) {
+            yhContainer.innerHTML = `<div class="col-span-full">${renderEmptyHabitsBox(state.categoryFilter !== 'all' || state.timeOfDayFilter !== 'all' || Boolean((state.habitSearchQuery || '').trim()))}</div>`;
+          } else if (user.groupByPackages === false) {
+            yhContainer.innerHTML = habits.map(renderYearlyCard).join('');
+          } else {
+            yhContainer.innerHTML = groupHabitsByCategory(habits).map(grp => {
+              const collapsed = Boolean(state.collapsedCategories[grp.category]);
+              const grpHeader = `
+                <button type="button" data-action="toggle-category-group" data-cat="${escapeHtml(grp.category)}"
+                  class="col-span-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/95 hover:bg-slate-800/90 border border-slate-800 transition text-right"
+                  style="border-right:4px solid ${grp.meta.color}">
+                  <span class="flex items-center gap-2 font-black text-xs text-white">
+                    <span class="text-slate-400">${collapsed ? '◂' : '▾'}</span>
+                    <span>${escapeHtml(grp.meta.icon)}</span>
+                    <span>${escapeHtml(grp.category)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${grp.items.length} عادات</span>
+                  </span>
+                </button>
+              `;
+              if (collapsed) return grpHeader;
+              return grpHeader + grp.items.map(renderYearlyCard).join('');
+            }).join('');
+          }
         }
 
         // بطاقات الأشهر
@@ -3490,6 +3594,46 @@
         showToast(`تم حفظ ملاحظة يوم ${savedDate} 📝`);
       }
 
+      function showMemberFormMsg(msg, isError) {
+        const el = document.getElementById('memberFormMsg');
+        if (!el) return;
+        if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+        el.textContent = msg;
+        el.className = isError
+          ? 'text-xs font-bold px-3 py-2 rounded-xl border bg-rose-950/60 border-rose-500/40 text-rose-300'
+          : 'text-xs font-bold px-3 py-2 rounded-xl border bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
+      }
+
+      function generateUniqueMemberCode() {
+        let code = '';
+        for (let i = 0; i < 30; i++) {
+          const cand = 'MEM-' + String(Math.floor(1000 + Math.random() * 9000));
+          if (!state.users.some(u => normCode(u.accessCode) === cand)) { code = cand; break; }
+        }
+        return code || ('MEM-' + String(Date.now()).slice(-4));
+      }
+
+      function sortUserHabits(mode) {
+        const u = getDisplayedUser();
+        if (!u || !Array.isArray(u.habits) || u.habits.length < 2) return;
+        const timeRank = { morning: 0, anytime: 1, evening: 2 };
+        if (mode === 'category') {
+          u.habits.sort((a, b) => String(a.category || '').localeCompare(String(b.category || ''), 'ar') || String(a.title || '').localeCompare(String(b.title || ''), 'ar'));
+          showToast('تم فرز العادات حسب الباكج 📦');
+        } else if (mode === 'title') {
+          u.habits.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ar'));
+          showToast('تم فرز العادات أبجدياً 🔤');
+        } else if (mode === 'time') {
+          u.habits.sort((a, b) => (timeRank[a.timeOfDay || 'anytime'] ?? 1) - (timeRank[b.timeOfDay || 'anytime'] ?? 1) || String(a.title || '').localeCompare(String(b.title || ''), 'ar'));
+          showToast('تم فرز العادات حسب الوقت ⏱️');
+        } else if (mode === 'streak') {
+          u.habits.sort((a, b) => calcStreak(b) - calcStreak(a) || String(a.title || '').localeCompare(String(b.title || ''), 'ar'));
+          showToast('تم فرز العادات حسب أطول سلسلة 🔥');
+        }
+        saveData();
+        renderAll();
+      }
+
       function resetMemberForm() {
         document.getElementById('editMemberId').value = '';
         document.getElementById('newMemberName').value = '';
@@ -3499,6 +3643,7 @@
         document.getElementById('memberFormHeader').textContent = 'إضافة مشترك جديد:';
         document.getElementById('saveMemberBtn').textContent = '+ إضافة مشترك';
         document.getElementById('cancelEditMemberBtn').classList.add('hidden');
+        showMemberFormMsg('', false);
       }
 
       function renderAdminSecrets() {
@@ -3659,6 +3804,24 @@
           const cat = btn.getAttribute('data-cat');
           if (cat) { state.collapsedCategories[cat] = !state.collapsedCategories[cat]; renderAll(); }
         }
+        else if (act === 'toggle-user-edit-mode') {
+          state.userEditMode = !state.userEditMode;
+          renderAll();
+          showToast(state.userEditMode ? 'تم فتح لوحة إدارة العادات ⚙️' : 'تم إغلاق لوحة الإدارة — وضع التنفيذ فقط 🔒');
+        }
+        else if (act === 'toggle-packages-view') {
+          const u = getDisplayedUser();
+          if (u) {
+            u.groupByPackages = (u.groupByPackages === false);
+            saveData();
+            renderAll();
+            showToast(u.groupByPackages ? 'تم إظهار الباكجات 📦' : 'تم إخفاء الباكجات (عرض مسطّح)');
+          }
+        }
+        else if (act === 'sort-habits') {
+          if (!state.userEditMode) return;
+          sortUserHabits(btn.getAttribute('data-sort'));
+        }
         else if (act === 'move-habit-up') moveHabitOrder(btn.getAttribute('data-habit'), -1);
         else if (act === 'move-habit-down') moveHabitOrder(btn.getAttribute('data-habit'), 1);
         else if (act === 'quick-add-habit') quickAddHabit();
@@ -3813,6 +3976,7 @@
           if (!isLoggedInOwner()) return;
           resetMemberForm(); renderAdminSecrets();
           document.getElementById('adminSecretsModal').classList.remove('hidden');
+          setTimeout(() => { const el = document.getElementById('newMemberName'); if (el) el.focus(); }, 40);
         }
         else if (act === 'close-admin-modal') document.getElementById('adminSecretsModal').classList.add('hidden');
         else if (act === 'cancel-edit-member') resetMemberForm();
@@ -3834,14 +3998,16 @@
           const editId = document.getElementById('editMemberId').value;
           const n = document.getElementById('newMemberName').value.trim();
           const em = document.getElementById('newMemberEmail').value.trim().toLowerCase();
-          const c = normCode(document.getElementById('newMemberCode').value);
+          let c = normCode(document.getElementById('newMemberCode').value);
           const pw = document.getElementById('newMemberPassword').value;
-          if (!n || !em || !c) { showToast('أدخل الاسم والبريد ورمز الوصول', '⚠️'); return; }
-          if (!editId && pw.length < 6) { showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', '⚠️'); return; }
-          if (editId && pw && pw.length < 6) { showToast('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل', '⚠️'); return; }
+          if (!n) { showMemberFormMsg('⚠️ يرجى إدخال اسم المشترك.', true); showToast('أدخل اسم المشترك', '⚠️'); document.getElementById('newMemberName').focus(); return; }
+          if (!em || !em.includes('@')) { showMemberFormMsg('⚠️ يرجى إدخال بريد إلكتروني صحيح.', true); showToast('أدخل بريداً إلكترونياً صحيحاً', '⚠️'); document.getElementById('newMemberEmail').focus(); return; }
+          if (!c) { c = generateUniqueMemberCode(); document.getElementById('newMemberCode').value = c; }
+          if (!editId && pw.length < 6) { showMemberFormMsg('⚠️ كلمة المرور يجب أن تكون 6 أحرف على الأقل.', true); showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', '⚠️'); document.getElementById('newMemberPassword').focus(); return; }
+          if (editId && pw && pw.length < 6) { showMemberFormMsg('⚠️ كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.', true); showToast('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل', '⚠️'); document.getElementById('newMemberPassword').focus(); return; }
 
           const dup = state.users.some(u => u.id !== editId && (u.email === em || normCode(u.accessCode) === c));
-          if (dup) { showToast('البريد أو رمز الوصول مستخدم لحساب آخر', '⚠️'); return; }
+          if (dup) { showMemberFormMsg('⚠️ البريد الإلكتروني أو رمز الوصول مستخدم لحساب آخر.', true); showToast('البريد أو رمز الوصول مستخدم لحساب آخر', '⚠️'); return; }
 
           if (editId) {
             const u = state.users.find(x => x.id === editId);
@@ -3849,17 +4015,20 @@
               u.name = n; u.email = em; u.accessCode = c;
               if (pw) u.passwordHash = hashPasswordSync(pw, u.id);
             }
+            resetMemberForm(); saveData(); renderAdminSecrets(); renderAll();
+            showMemberFormMsg(`✅ تم تحديث حساب "${n}" بنجاح.`, false);
             showToast(`تم تحديث حساب ${n} ✅`);
           } else {
             const newId = 'u_' + Date.now();
             state.users.push({
               id: newId, name: n, role: 'member', accessCode: c, email: em,
-              passwordHash: hashPasswordSync(pw, newId), avatar: '🎯', theme: 'emerald', journals: {},
+              passwordHash: hashPasswordSync(pw, newId), avatar: '🎯', theme: 'emerald', groupByPackages: true, journals: {},
               habits: [{ id: 'h_' + Date.now(), title: 'العادة اليومية الأولى', icon: '🎯', category: 'تطوير وتعلم', timeOfDay: 'anytime', color: '#10b981', targetDays: 7, logs: {} }]
             });
+            resetMemberForm(); saveData(); renderAdminSecrets(); renderAll();
+            showMemberFormMsg(`✅ تمت إضافة المشترك "${n}" بنجاح (رمز الوصول: ${c}).`, false);
             showToast(`تمت إضافة ${n} بنجاح ✅`);
           }
-          resetMemberForm(); saveData(); renderAdminSecrets(); renderAll();
         }
         else if (act === 'delete-member') {
           if (!isLoggedInOwner()) return;
@@ -3904,8 +4073,9 @@
         if (e.key === 'Escape') closeAllModals();
       });
 
-      // السحب والإفلات
+      // السحب والإفلات (فقط عند فتح لوحة إدارة العادات)
       document.addEventListener('dragstart', function (e) {
+        if (!state.userEditMode) { e.preventDefault(); return; }
         const row = e.target.closest('[data-habit-row]');
         if (!row) return;
         state.draggedHabitId = row.getAttribute('data-habit-row');
@@ -3956,6 +4126,9 @@
       });
       document.getElementById('modalHabitTitleInput').addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); saveHabitFromModal(); }
+      });
+      document.getElementById('newMemberPassword').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('saveMemberBtn').click(); }
       });
       document.getElementById('renameInput').addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); saveRenameModal(); }
